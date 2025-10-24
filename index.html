@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>Prueba final - Registro de usuarios</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <h1 class="logo">Mi Primer Sistema</h1>
+        <div id="user-counter" class="user-counter" aria-live="polite"></div>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Cambiar tema"
+          title="Cambiar tema"
+        >
+          🌙
+        </button>
+        <button id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
+          ☰
+        </button>
+        <nav class="nav" id="main-nav">
+          <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#registro">Registro</a></li>
+            <li><a href="#lista">Usuarios</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-grid">
+      <section id="inicio" class="card">
+        <h2>Inicio</h2>
+        <div class="inicio-icon" aria-hidden="true">
+          <svg
+            width="80"
+            height="80"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            class="icon-svg"
+          >
+            <rect
+              x="3"
+              y="4"
+              width="18"
+              height="12"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.5"
+              fill="none"
+            />
+            <rect
+              x="6"
+              y="7"
+              width="3"
+              height="2"
+              rx="0.4"
+              fill="currentColor"
+            />
+            <rect
+              x="10"
+              y="7"
+              width="4"
+              height="2"
+              rx="0.4"
+              fill="currentColor"
+            />
+            <path
+              d="M8 18h8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M12 16v2"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <p class="lead">
+          Bienvenido al sistema de registro. Este formulario ha sido diseñado
+          para recopilar de manera organizada y eficiente la información
+          necesaria de los usuarios. Su propósito es facilitar el registro y
+          asegurar que los datos ingresados sean claros, precisos y fáciles de
+          gestionar dentro del sistema.
+        </p>
+      </section>
+
+      <section id="registro" class="card">
+        <h2>Registro de usuario</h2>
+        <form id="register-form" novalidate>
+          <div class="form-row">
+            <label for="name">Nombre completo</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="Ej. Ana Pérez"
+              required
+            />
+            <small class="error" data-for="name"></small>
+          </div>
+
+          <div class="form-row">
+            <label for="email">Correo electrónico</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="ejemplo@correo.com"
+              required
+            />
+            <small class="error" data-for="email"></small>
+          </div>
+
+          <div class="form-row">
+            <label for="password">Contraseña</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Mínimo 6 caracteres"
+              required
+            />
+            <small class="error" data-for="password"></small>
+          </div>
+
+          <div class="form-row">
+            <label for="country">País</label>
+            <select id="country" name="country" required>
+              <option value="">-- Seleccione --</option>
+              <option>Argentina</option>
+              <option>Bolivia</option>
+              <option>Chile</option>
+              <option>Colombia</option>
+              <option>Uruguay</option>
+              <option>Perú</option>
+              <option>España</option>
+            </select>
+            <small class="error" data-for="country"></small>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btn-register" class="btn">
+              Registrar
+            </button>
+            <div
+              id="form-message"
+              class="form-message"
+              aria-live="polite"
+            ></div>
+          </div>
+        </form>
+      </section>
+
+      <section id="lista" class="card">
+        <h2>Lista de usuarios registrados</h2>
+        <div class="table-wrap">
+          <table class="users-table" aria-describedby="users-desc">
+            <caption id="users-desc" class="sr-only">
+              Usuarios registrados
+            </caption>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>País</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <!-- filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">© 2025 Mi Sistema</div>
+    </footer>
+
+    <!-- Vue (CDN) para el componente contador simple -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="./script.js"></script>
+
+    <script>
+      // Inicializar componente Vue que muestra el total de usuarios
+      (function () {
+        const { createApp, ref } = Vue;
+        createApp({
+          setup() {
+            const count = ref(
+              window.getUsersCount ? window.getUsersCount() : 0
+            );
+            // Actualizar cuando se emita el evento
+            window.addEventListener('usersUpdated', (e) => {
+              count.value = e.detail;
+            });
+            return { count };
+          },
+          template: `<div class="counter"><strong>Usuarios:</strong> {{ count }}</div>`,
+        }).mount('#user-counter');
+      })();
+    </script>
+  </body>
+</html>
